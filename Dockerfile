@@ -1,11 +1,17 @@
-FROM node:20-alpine
+FROM node:22.12
+
+RUN mkdir -p /home/app
 
 WORKDIR /home/app
 
-COPY package*.json ./
-RUN npm install
-
 COPY . .
 
+RUN npm install
+
+RUN npm run build
+
 EXPOSE 3000
-CMD ["npm", "run", "dev"]
+
+WORKDIR /home/app/dist
+
+CMD ["node", "server.js"]
