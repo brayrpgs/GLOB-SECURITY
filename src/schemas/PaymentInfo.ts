@@ -12,3 +12,15 @@ export const PaymentInfoSchema = z.object({
   updatedAt: z.coerce.date(),
 })
 export type PaymentInfo = z.infer<typeof PaymentInfoSchema>
+
+// DTO Schema
+export type PaymentInfoDTO = {
+  payment_info_id?: number;
+  user_id?: number;
+  method?: number;            // Payment method (enum or ID)
+  last_four_digits?: string;
+  status?: number;
+  next_payment_date?: string;
+  page?: number;
+  limit?: number;
+};

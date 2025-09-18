@@ -9,7 +9,20 @@ export const UserSchema = z.object({
   hashedPassword: z.string(),
   avatarUrl: z.url(),
   status: z.enum(EnumUserStatus),
-  createdAt: z.coerce.date(), 
+  createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),
 })
 export type User = z.infer<typeof UserSchema>
+
+// DTO Schema
+export type UserDTO = {
+  user_id?: number,
+  email?: string,
+  username?: string,
+  status?: number,
+  plan_id?: number,
+  page?: number,
+  limit?: number,
+  password?: string,
+  avatar_url?: string,
+}
