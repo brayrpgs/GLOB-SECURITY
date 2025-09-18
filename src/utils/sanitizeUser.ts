@@ -1,5 +1,6 @@
 // Clean data that will be return on requests
 export interface UserRaw {
+    USER_ID: number,
     EMAIL: string;
     USERNAME: string;
     AVATAR_URL: string | null;
@@ -22,8 +23,9 @@ export function sanitizeUserData(data: any[] | any): any[] | any {
 }
 
 // Get only desired attrs
-function sanitizeSingleUser(user: UserRaw) {
+function sanitizeSingleUser(user: UserRaw): UserRaw{
     return {
+        USER_ID: user.USER_ID,
         EMAIL: user.EMAIL,
         USERNAME: user.USERNAME,
         AVATAR_URL: user.AVATAR_URL,
