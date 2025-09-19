@@ -55,7 +55,7 @@ export class UserController {
             if (req.body.paymentInfo && createdUser.length > 0) {
                 const paymentInfoData: PaymentInfoDTO = {
                     user_id: createdUser[0].USER_ID,
-                    method: EnumPaymentMethods.findIndex(req.body.paymentInfo.method),
+                    method: EnumPaymentMethods.findIndex(m => m === req.body.paymentInfo.method),
                     last_four_digits: req.body.paymentInfo.lastFourDigits,
                     status: req.body.paymentInfo.status ?? Status.ACTIVE,
                     next_payment_date: req.body.paymentInfo.nextPaymentDate ?? null,
@@ -96,7 +96,7 @@ export class UserController {
                 const paymentInfoData: PaymentInfoDTO = {
                     payment_info_id: req.body.paymentInfo.paymentInfoId ?? null,
                     user_id: updatedUser[0].USER_ID,
-                    method: EnumPaymentMethods.findIndex(req.body.paymentInfo.method),
+                    method: EnumPaymentMethods.findIndex(m => m === req.body.paymentInfo.method),
                     last_four_digits: req.body.paymentInfo.lastFourDigits,
                     status: req.body.paymentInfo.status ?? Status.ACTIVE,
                     next_payment_date: req.body.paymentInfo.nextPaymentDate ?? null,
