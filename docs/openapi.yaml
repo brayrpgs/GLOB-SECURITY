@@ -1,0 +1,265 @@
+openapi: 3.0.3
+info:
+  title: GLOB-SECURITY API
+  version: 1.0.0
+  description: Microservice for Quick Report (Globales' course project) focused on User Auth.
+servers:
+  - url: http://localhost:3000
+    description: Local server
+paths:
+  /api/users:
+    get:
+      summary: List or query users
+      parameters:
+        - in: query
+          name: user_id
+          schema: { type: integer }
+        - in: query
+          name: email
+          schema: { type: string, format: email }
+        - in: query
+          name: username
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: integer, enum: [0, 1] }
+        - in: query
+          name: plan_id
+          schema: { type: integer }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100 }
+      responses:
+        '200':
+          description: Array of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+    post:
+      summary: Create a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, username, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                username:
+                  type: string
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+                  description: Must contain at least one uppercase letter, one number, and one special character.
+                avatarUrl:
+                  type: string
+                  format: uri
+                paymentInfo:
+                  $ref: '#/components/schemas/PaymentInfoCreate'
+            example:
+              email: user@example.com
+              username: john_doe
+              password: "StrongPass1!"
+              avatarUrl: "https://example.com/avatar.png"
+              paymentInfo:
+                method: "card"
+                lastFourDigits: "8396"
+                status: 0
+                nextPaymentDate: "2025-09-19T05:10:34.559Z"
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/users/{id}:
+    put:
+      summary: Update user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, format: email }
+                username: { type: string }
+                password: { type: string, format: password }
+                avatarUrl: { type: string, format: uri }
+                status: { type: integer, enum: [0, 1] }
+                paymentInfo:
+                  $ref: '#/components/schemas/PaymentInfoUpsert'
+            example:
+              email: user.updated@example.com
+              username: new_username
+              password: "NewPass1!"
+              avatarUrl: "https://example.com/new-avatar.png"
+              status: 1
+              paymentInfo:
+                paymentInfoId: 123
+                method: "paypal"
+                lastFourDigits: "1234"
+                status: 1
+                nextPaymentDate: "2025-12-01T10:00:00Z"
+      responses:
+        '200':
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          description: User not found
+    delete:
+      summary: Delete/deactivate user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200': { description: User deleted }
+        '404': { description: User not found }
+
+  /api/users/login:
+    post:
+      summary: Login and get JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+            example:
+              email: user@example.com
+              password: "StrongPass1!"
+      responses:
+        '200':
+          description: JWT token
+          content:
+            text/plain:
+              schema: { type: string }
+        '400':
+          description: Invalid credentials or validation error
+
+  /api/recoverPassword:
+    post:
+      summary: Request password recovery OTP and email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+            example:
+              email: user@example.com
+      responses:
+        '200': { description: Token created and email sent }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { description: User not found }
+
+  /api/recoverPassword/validate:
+    post:
+      summary: Validate OTP token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [otp]
+              properties:
+                otp: { type: string }
+            example:
+              otp: "123456"
+      responses:
+        '200': { description: Token valid (or password updated in subsequent flow) }
+        '400': { description: Invalid/expired/used token or validation error }
+        '404': { description: Token not found }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    ValidationError:
+      description: Input validation error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string }
+              errors:
+                type: array
+                items: { type: object }
+  schemas:
+    User:
+      type: object
+      properties:
+        USER_ID: { type: integer, example: 42 }
+        EMAIL: { type: string, format: email, example: user@example.com }
+        USERNAME: { type: string, example: john_doe }
+        AVATAR_URL: { type: string, nullable: true, example: "https://example.com/avatar.png" }
+        STATUS: { type: integer, enum: [0, 1], example: 1 }
+        MEMBERSHIPPLAN_ID: { type: integer, nullable: true, example: 2 }
+        MEMBERSHIP_PLAN_NAME: { type: string, nullable: true, example: "Premium" }
+
+    PaymentInfoCreate:
+      type: object
+      required: [method, lastFourDigits, status, nextPaymentDate]
+      properties:
+        method:
+          type: string
+          enum: ["card", "paypal"]
+          description: Accepted payment method string
+        lastFourDigits:
+          type: string
+          pattern: '^\d{4}$'
+        status:
+          type: integer
+          enum: [0, 1]
+        nextPaymentDate:
+          type: string
+          format: date-time
+
+    PaymentInfoUpsert:
+      allOf:
+        - $ref: '#/components/schemas/PaymentInfoCreate'
+        - type: object
+          properties:
+            paymentInfoId: { type: integer }
