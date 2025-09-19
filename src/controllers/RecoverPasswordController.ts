@@ -15,13 +15,17 @@ export class RecoverPasswordController {
             const userList = await UserRepository.GET_ACCOUNT({ email });
             const user = userList[0];
 
+            // No user with that email
+            if (!user) {
+                return res.status(400).json({ error: API_MESSAGES.ACCOUNT_NOT_FOUND });
+            }
+
             // Generate token
             const newOTP = await generateToken();
 
             // Generate expiry date (10 min from now) for token
             const expiryDate = new Date();
             expiryDate.setMinutes(expiryDate.getMinutes() + 10);
-            console.log('[DATE] enviando: ', expiryDate)
 
             // Save new OTP for user
             const dataToInsert: RecoverPasswordDTO = {
@@ -35,7 +39,7 @@ export class RecoverPasswordController {
             AuthEmail.recoverPassword({ email: user.EMAIL, name: user.USERNAME, token: newOTP })
 
             await RecoverPasswordRepository.POST_RECOVER_PASSWORD(dataToInsert);
-            return res.status(201).json({ message: API_MESSAGES.TOKEN_CREATED});
+            return res.status(201).json({ message: API_MESSAGES.TOKEN_CREATED });
         } catch (err) {
             console.error("Error on POST /recover-password:", err);
             return res.status(500).json({ error: API_MESSAGES.UNKOWN_ERROR_RESPONSE });
