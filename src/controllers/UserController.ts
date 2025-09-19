@@ -43,7 +43,7 @@ export class UserController {
                 email: req.body.email,
                 username: req.body.username,
                 password: hashed_password,
-                avatar_url: req.body.avatar_url,
+                avatar_url: req.body.avatarUrl,
                 status: Status.ACTIVE,
                 plan_id: Memberships.REGULAR,
             };
@@ -84,7 +84,7 @@ export class UserController {
                 email: req.body.email,
                 username: req.body.username,
                 password: hashed_password,
-                avatar_url: req.body.avatar_url,
+                avatar_url: req.body.avatarUrl,
                 status: req.body.status ?? Status.ACTIVE,
             };
 

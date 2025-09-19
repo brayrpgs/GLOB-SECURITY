@@ -29,41 +29,39 @@ UserRouter.post('/',
             .withMessage(API_MESSAGES.PASSWORD_LENGTH)
         .matches(validations.PASSWORD.REGEX)
             .withMessage(API_MESSAGES.PASSWORD_COMPLEXITY),
-    body('avatar_url')
+    body('avatarUrl')
         .optional()
         .isURL()
             .withMessage(API_MESSAGES.INVALID_AVATAR_URL)
         .isLength({ max: validations.AVATAR_URL.MAX_LENGTH })
             .withMessage(API_MESSAGES.AVATAR_URL_TOO_LONG),
+
+    // paymentInfo validations (all optional)
     body('paymentInfo')
         .optional()
         .custom((value) => {
-            // Validate it is an object
             if (typeof value !== 'object' || Array.isArray(value)) {
                 throw new Error(API_MESSAGES.INVALID_PAYMENT_INFO_OBJECT);
-            }
-
-            // Validate all values are sent
-            if (value.method === undefined ||
-                value.lastFourDigits === undefined ||
-                value.status === undefined ||
-                value.nextPaymentDate === undefined) {
-                throw new Error(API_MESSAGES.INCOMPLETE_PAYMENT_INFO);
             }
             return true;
         }),
     body('paymentInfo.method')
+        .optional()
         .isIn(EnumPaymentMethods)
             .withMessage(API_MESSAGES.INVALID_PAYMENT_METHOD),
     body('paymentInfo.lastFourDigits')
+        .optional()
         .isInt({ min: validations.PAYMENT.LAST_FOUR_DIGITS.MIN, max: validations.PAYMENT.LAST_FOUR_DIGITS.MAX })
             .withMessage(API_MESSAGES.INVALID_LAST_FOUR_DIGITS),
     body('paymentInfo.status')
+        .optional()
         .isInt({ min: 0, max: 1 })
             .withMessage(API_MESSAGES.INVALID_PAYMENT_STATUS),
     body('paymentInfo.nextPaymentDate')
+        .optional()
         .isISO8601()
             .withMessage(API_MESSAGES.INVALID_NEXT_PAYMENT_DATE),
+
     validateInputData,
     UserController.createAccount
 );
@@ -89,41 +87,39 @@ UserRouter.put('/:id',
             .withMessage(API_MESSAGES.PASSWORD_LENGTH)
         .matches(validations.PASSWORD.REGEX)
             .withMessage(API_MESSAGES.PASSWORD_COMPLEXITY),
-    body('avatar_url')
+    body('avatarUrl')
         .optional()
         .isURL()
             .withMessage(API_MESSAGES.INVALID_AVATAR_URL)
         .isLength({ max: validations.AVATAR_URL.MAX_LENGTH })
             .withMessage(API_MESSAGES.AVATAR_URL_TOO_LONG),
+
+    // paymentInfo validations (all optional)
     body('paymentInfo')
         .optional()
         .custom((value) => {
-            // Validate it is an object
             if (typeof value !== 'object' || Array.isArray(value)) {
                 throw new Error(API_MESSAGES.INVALID_PAYMENT_INFO_OBJECT);
-            }
-
-            // Validate all values are sent
-            if (value.method === undefined ||
-                value.lastFourDigits === undefined ||
-                value.status === undefined ||
-                value.nextPaymentDate === undefined) {
-                throw new Error(API_MESSAGES.INCOMPLETE_PAYMENT_INFO);
             }
             return true;
         }),
     body('paymentInfo.method')
+        .optional()
         .isIn(EnumPaymentMethods)
             .withMessage(API_MESSAGES.INVALID_PAYMENT_METHOD),
     body('paymentInfo.lastFourDigits')
+        .optional()
         .isInt({ min: validations.PAYMENT.LAST_FOUR_DIGITS.MIN, max: validations.PAYMENT.LAST_FOUR_DIGITS.MAX })
             .withMessage(API_MESSAGES.INVALID_LAST_FOUR_DIGITS),
     body('paymentInfo.status')
+        .optional()
         .isInt({ min: 0, max: 1 })
             .withMessage(API_MESSAGES.INVALID_PAYMENT_STATUS),
     body('paymentInfo.nextPaymentDate')
+        .optional()
         .isISO8601()
             .withMessage(API_MESSAGES.INVALID_NEXT_PAYMENT_DATE),
+
     validateInputData,
     UserController.updateAccount
 );
