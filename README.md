@@ -1,18 +1,24 @@
 # GLOB-SECURITY
 
-Microservice for Quick Report (Globales' course project) focused on User Auth.
+Microservice for Quick Report (Globales' course project) focused on **User Authentication**.
+
+---
 
 ## Tech Stack
+
 - **Node.js** + **TypeScript**
 - **Express 5**
 - **PostgreSQL** (pg Pool)
 - **Validation**: express-validator
-- **Auth**: bcrypt (hash), custom JWT util
+- **Authentication**: bcrypt (hashing), custom JWT utility
 - **Email**: Nodemailer (Gmail)
-- **Docker**: ready-to-build image
+- **Containerization**: Fully integrated with Docker Compose
+
+---
 
 ## Project Structure
-```
+
+```text
 src/
   app.ts                # Express app and route mounting
   server.ts             # HTTP server bootstrap
@@ -42,18 +48,22 @@ src/
     sanitizeUser.ts     # strips sensitive fields
     token.ts            # generate numeric OTP
 ```
- 
-## Getting Started
 
-### Prerequisites
+---
+
+## Setup & Configuration
+
+### 1. Prerequisites
+
 - Node.js 20+
 - Yarn or npm
-- (Optional) Docker
+- (Optional) Docker + Docker Compose
 
-### Environment Variables
-Create a `.env` at the root and set corresponding values. This is an example:
+### 2. Environment Variables
 
-```
+Create a `.env` file at the project root:
+
+```env
 # Server
 PORT=3000
 BASE_URL_API=/api
@@ -77,53 +87,132 @@ GOOGLE_APP_PASSWORD=your_app_password
 CLIENT_URL=http://localhost:5173
 ```
 
-### Install & Run (Dev)
+### 3. Local Development
+
 ```bash
-# install
-npm i
+# Install dependencies
+npm install
 # or
 yarn install
 
-# dev (ts-node + nodemon)
+# Run in dev mode (ts-node + nodemon)
 npm run dev
 # or
 yarn dev
 ```
 
-### Build & Run (Prod)
+### 4. Production Build
+
 ```bash
 npm run build
 npm start
 ```
 
-### Docker
-```bash
-# build image
-docker build -t glob-security:latest .
+---
 
-# run container
-docker run --env-file .env -p 3000:33000 glob-security:latest
+## Docker & Compose Integration
+
+This service is designed to run as part of the **Docker Compose stack** with other services like PostgreSQL and pgAdmin.
+
+### Dockerfile (Production)
+
+```dockerfile
+FROM node:22.12
+
+RUN mkdir -p /home/app
+WORKDIR /home/app
+
+COPY . .
+RUN npm install && npm run build
+
+EXPOSE 3000
+
+WORKDIR /home/app/dist
+CMD ["node", "server.js"]
 ```
 
-## API Overview
-The service exposes REST endpoints under `{BASE_URL_API}` (default `/api`). 
-See full OpenAPI spec in [`docs/openapi.yaml`](docs/openapi.yaml).
-You can also test this API when running on /docs.
+### Docker Compose (Full Stack)
+This is just an example of how this service would work on a compose context.
 
-### Base Paths
-- `GET /api/users` — query users by filters
-- `POST /api/users` — create user (optional payment info)
-- `PUT /api/users/:id` — update user (optional payment info upsert)
-- `DELETE /api/users/:id` — soft-delete / deactivate user
-- `POST /api/users/login` — login, returns JWT
-- `POST /api/recoverPassword` — request OTP and email link
-- `POST /api/recoverPassword/validate` — validate OTP
-> Notes:
-> - `express-validator` runs on create/update/login/recover endpoints and returns 400 with `errors[]` when invalid.
-> - Passwords are hashed with bcrypt before persistence.
-> - Responses generally return sanitized user objects (no hashed password).
+```yaml
+services:
+  GLOB-DB:
+    image: postgres:17.6
+    volumes:
+      - db-data:/var/lib/postgresql
+    env_file:
+      - .env
+    expose:
+      - 5432
 
-## Troubleshooting
-- **DB connection error**: verify `DB_HOST`, `DB_PORT`, credentials, and that PostgreSQL is reachable from the container/host.
-- **Emails not sent**: ensure `GOOGLE_APP_EMAIL/GOOGLE_APP_PASSWORD` are configured (use App Passwords).
-- **JWT invalid**: check `JWT_SECRET` and token expiry.
+  GLOB-ADMIN-DB:
+    image: dpage/pgadmin4
+    volumes:
+      - admin-db:/var/lib/pgadmin
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+
+  glob-security:
+    build: ./GLOB-SECURITY
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - GLOB-DB
+    restart: always
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./GLOB-SECURITY
+          target: /home/app
+
+volumes:
+  db-data:
+  admin-db:
+```
+
+Run the full stack:
+
+```bash
+docker compose up --build
+```
+
+- Builds and runs **glob-security**
+- Spins up **PostgreSQL** and **pgAdmin**
+- Connects all services on the same network
+- Enables **hot reload** in development (`sync+restart`)
+
+---
+
+## 🌐 API Overview
+
+Base path: `{BASE_URL_API}` (default: `/api`)
+
+### Main Endpoints
+
+| Method | Path | Description |
+|-------|------|-------------|
+| GET | `/users` | Get users with optional filters |
+| POST | `/users` | Create user (with optional payment info) |
+| PUT | `/users/:id` | Update user (with payment info upsert) |
+| DELETE | `/users/:id` | Soft delete / deactivate user |
+| POST | `/users/login` | Login and receive JWT |
+| POST | `/recoverPassword` | Request OTP and email link |
+| POST | `/recoverPassword/validate` | Validate OTP |
+
+> **Notes:**
+> - `express-validator` ensures input validation on create, update, login, and recovery endpoints.
+> - Passwords are securely hashed using bcrypt.
+> - API responses return sanitized user objects (no password fields).
+
+---
+
+## 🧰 Troubleshooting
+
+- **Database connection issues** → Verify `DB_HOST`, `DB_PORT`, and PostgreSQL is running.
+- **Emails not being sent** → Check `GOOGLE_APP_EMAIL` + `GOOGLE_APP_PASSWORD` (use Google App Passwords).
+- **JWT token invalid** → Ensure `JWT_SECRET` matches between client/server and token is not expired.
+
