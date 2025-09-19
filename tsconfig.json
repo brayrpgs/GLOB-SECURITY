@@ -19,7 +19,9 @@
       "@routes/*": ["routes/*"],
       "@middlewares/*": ["middlewares/*"],
       "@utils/*": ["utils/*"],
-      "@controllers/*": ["controllers/*"]
+      "@controllers/*": ["controllers/*"],
+      "@repository/*": ["repository/*"],
+      "@emails/*": ["emails/*"]
     }
   },
   "include": [
