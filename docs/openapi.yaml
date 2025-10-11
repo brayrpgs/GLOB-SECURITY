@@ -6,9 +6,17 @@ info:
 servers:
   - url: http://localhost:3000
     description: Local server
+
+tags:
+  - name: User
+    description: Operations related to account management
+  - name: RecoverPassword
+    description: Operations related to password recovery and validation
+
 paths:
   /api/users:
     get:
+      tags: [User]
       summary: List or query users
       parameters:
         - in: query
@@ -42,6 +50,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/User'
     post:
+      tags: [User]
       summary: Create a new user
       requestBody:
         required: true
@@ -88,6 +97,7 @@ paths:
 
   /api/users/{id}:
     put:
+      tags: [User]
       summary: Update user
       parameters:
         - in: path
@@ -134,6 +144,7 @@ paths:
         '404':
           description: User not found
     delete:
+      tags: [User]
       summary: Delete/deactivate user
       parameters:
         - in: path
@@ -148,6 +159,7 @@ paths:
 
   /api/users/login:
     post:
+      tags: [User]
       summary: Login and get JWT
       requestBody:
         required: true
@@ -173,6 +185,7 @@ paths:
 
   /api/recoverPassword:
     post:
+      tags: [RecoverPassword]
       summary: Request password recovery OTP and email
       requestBody:
         required: true
@@ -192,6 +205,7 @@ paths:
 
   /api/recoverPassword/validate:
     post:
+      tags: [RecoverPassword]
       summary: Validate OTP token
       requestBody:
         required: true
