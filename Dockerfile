@@ -1,4 +1,4 @@
-FROM node:22.12
+FROM node:22.12-alpine
 
 RUN mkdir -p /home/app
 
@@ -12,6 +12,4 @@ RUN npm run build
 
 EXPOSE 3000
 
-WORKDIR /home/app/dist
-
-CMD ["node", "server.js"]
+CMD ["npm", "start"]
