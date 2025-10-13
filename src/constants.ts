@@ -61,9 +61,8 @@ export const API_MESSAGES = {
     PASSWORD_LENGTH: `Password must be between ${validations.PASSWORD.MIN_LENGTH}-${validations.PASSWORD.MAX_LENGTH} characters.`,
     PASSWORD_COMPLEXITY: 'Password must contain at least one uppercase letter, one number, and one special character.',
 
-    INVALID_AVATAR_URL: 'Avatar URL must be a valid URL.',
-    AVATAR_URL_TOO_LONG: `Avatar URL must be at most ${validations.AVATAR_URL.MAX_LENGTH} characters.`,
-
+    INVALID_AVATAR_BASE64: 'Avatar Image must be a valid base64.',
+    
     INVALID_USER_ID: 'User ID must be an integer.',
 
     // Account specific messages

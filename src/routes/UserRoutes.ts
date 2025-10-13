@@ -31,10 +31,8 @@ UserRouter.post('/',
             .withMessage(API_MESSAGES.PASSWORD_COMPLEXITY),
     body('avatarUrl')
         .optional()
-        .isURL()
-            .withMessage(API_MESSAGES.INVALID_AVATAR_URL)
-        .isLength({ max: validations.AVATAR_URL.MAX_LENGTH })
-            .withMessage(API_MESSAGES.AVATAR_URL_TOO_LONG),
+        .matches(/^data:image\/[a-zA-Z]+;base64,[A-Za-z0-9+/=]+$/)
+            .withMessage(API_MESSAGES.INVALID_AVATAR_BASE64),
 
     // paymentInfo validations (all optional)
     body('paymentInfo')
@@ -89,10 +87,8 @@ UserRouter.put('/:id',
             .withMessage(API_MESSAGES.PASSWORD_COMPLEXITY),
     body('avatarUrl')
         .optional()
-        .isURL()
-            .withMessage(API_MESSAGES.INVALID_AVATAR_URL)
-        .isLength({ max: validations.AVATAR_URL.MAX_LENGTH })
-            .withMessage(API_MESSAGES.AVATAR_URL_TOO_LONG),
+        .matches(/^data:image\/[a-zA-Z]+;base64,[A-Za-z0-9+/=]+$/)
+            .withMessage(API_MESSAGES.INVALID_AVATAR_BASE64),
 
     // paymentInfo validations (all optional)
     body('paymentInfo')

@@ -1,4 +1,4 @@
-// App instance whom will load middlewares, configurations, routes, etc...
+// App instance whom will load middlewares, configurations, routes, etc..
 import express from 'express'
 import swaggerUi from 'swagger-ui-express';
 import path from 'path';
@@ -10,11 +10,18 @@ import { cors } from '@middlewares/CorsValidation';
 
 const app = express();
 
-app.use(express.json());
+// Allow to parse JSON and x-www-form-urlencoded requests with a limit of 10mb
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
+
+// CORS middleware
 app.use(cors);
+
+// Rutas
 app.use(`${BASE_URL_API}/users`, UserRouter);
 app.use(`${BASE_URL_API}/recoverPassword`, RecoverPasswordRouter);
 
+// Swagger
 let openapiDocument: any;
 try {
     openapiDocument = yaml.load(path.resolve(__dirname, '../docs/openapi.yaml'));
