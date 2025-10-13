@@ -14,7 +14,7 @@ export class AuthEmail {
       to: email,
       subject: '🔐 Recover your password',
       text: `Hello ${name}, we received a request to recover your password.
-Visit the following link: ${process.env.CLIENT_URL}/auth/new-password
+Visit the following link: ${process.env.CLIENT_URL}/new-password?otp=${token}
 Your OTP is: ${token} (valid for 10 minutes).`,
       html: `
         <div style="font-family: Arial, sans-serif; background-color: #f6f9fc; padding: 20px;">
@@ -27,15 +27,20 @@ Your OTP is: ${token} (valid for 10 minutes).`,
             <tr>
               <td style="padding: 30px; font-size: 16px; color: #333;">
                 <p>Hi <strong>${name}</strong>,</p>
-                <p>We received a request to recover your password. Please confirm it’s you and proceed to set a new password.</p>
-                
+                <p>We received a request to recover your password. If this was you, please click the button below to reset it:</p>
+
                 <p style="margin: 20px 0; text-align: center;">
-                  <a href="${process.env.CLIENT_URL}/auth/new-password" style="background-color: #2563eb; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">
+                  <a href="${process.env.CLIENT_URL}/new-password?otp=${token}" style="background-color: #2563eb; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">
                     Recover Password
                   </a>
                 </p>
-                
-                <p style="margin-top: 20px;">Alternatively, use this OTP:</p>
+
+                <p style="margin-top: 25px;">
+                  If the button above doesn't work, you can also 
+                  <a href="${process.env.CLIENT_URL}/new-password" style="color: #2563eb; text-decoration: underline; font-weight: 500;">click here</a>
+                  to open the password recovery page manually and use this OTP:
+                </p>
+
                 <p style="font-size: 22px; font-weight: bold; text-align: center; letter-spacing: 2px; margin: 10px 0; color: #2563eb;">
                   ${token}
                 </p>
