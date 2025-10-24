@@ -7,7 +7,7 @@ export const UserSchema = z.object({
   email: z.email(),
   username: z.string(),
   hashedPassword: z.string(),
-  avatarUrl: z.url(),
+  avatarUrl: z.string(),
   status: z.enum(EnumUserStatus),
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),

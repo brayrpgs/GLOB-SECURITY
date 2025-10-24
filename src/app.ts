@@ -11,8 +11,8 @@ import { cors } from '@middlewares/CorsValidation';
 const app = express();
 
 // Allow to parse JSON and x-www-form-urlencoded requests with a limit of 10mb
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ limit: '10mb', extended: true }));
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // CORS middleware
 app.use(cors);
